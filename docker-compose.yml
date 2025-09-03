@@ -1,0 +1,42 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+
+  ml:
+    build: ./ml
+    ports:
+      - '8000:8000'
+
+  backend:
+    build: ./backend
+    depends_on:
+      - db
+      - ml
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - ENCRYPTION_KEY_BASE64=${ENCRYPTION_KEY_BASE64}
+      - ML_SERVICE_URL=${ML_SERVICE_URL}
+      - BACKEND_PORT=${BACKEND_PORT}
+    ports:
+      - '4000:4000'
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '5173:5173'
+    environment:
+      - VITE_API_URL=http://localhost:4000
+
+volumes:
+  db-data:

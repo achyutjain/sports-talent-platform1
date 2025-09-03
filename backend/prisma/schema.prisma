@@ -1,0 +1,40 @@
+generator client { provider = "prisma-client-js" }
+
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+enum Role { ATHLETE COACH ORG ADMIN }
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      Role     @default(ATHLETE)
+  athlete   Athlete? @relation(fields: [athleteId], references: [id])
+  athleteId Int?
+  createdAt DateTime @default(now())
+}
+
+model Athlete {
+  id        Int      @id @default(autoincrement())
+  name      String
+  age       Int
+  gender    String?
+  heightCm  Float?
+  weightKg  Float?
+  sports    String
+  aadhaarEncrypted String
+  drills    Drill[]
+}
+
+model Drill {
+  id        Int      @id @default(autoincrement())
+  athlete   Athlete  @relation(fields: [athleteId], references: [id])
+  athleteId Int
+  sport     String
+  drillType String
+  value     Float
+  units     String
+  normalizedScore Float
+  recommendation  String?
+  createdAt DateTime @default(now())
+}
