@@ -1,16 +1,30 @@
-generator client { provider = "prisma-client-js" }
+// ---------------- Generator ----------------
+generator client {
+  provider = "prisma-client-js"
+}
 
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+// ---------------- Datasource ----------------
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
 
-enum Role { ATHLETE COACH ORG ADMIN }
+// ---------------- Enums ----------------
+enum Role {
+  ATHLETE
+  COACH
+  ORG
+  ADMIN
+}
 
+// ---------------- Models ----------------
 model User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   password  String
   role      Role     @default(ATHLETE)
-  athlete   Athlete? @relation(fields: [athleteId], references: [id])
-  athleteId Int?
+  athlete   Athlete?
+  athleteId Int?     @unique
   createdAt DateTime @default(now())
 }
 
@@ -24,6 +38,8 @@ model Athlete {
   sports    String
   aadhaarEncrypted String
   drills    Drill[]
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?     @unique
 }
 
 model Drill {
